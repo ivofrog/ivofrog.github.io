@@ -315,7 +315,7 @@
   .social-links a { color: var(--text); text-decoration: none; }
   .social-links a:hover { color: var(--accent); }
   .social-links > * { display: inline-block; margin: 0; padding: 0; }
-  .social-email { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; font-size: 14px; line-height: 1.5; margin: 0; }
+  .social-email { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; font-size: 14px; line-height: 1.5; margin: 0 0 8px; }
   .social-email .copy { margin: 0; padding: 0; }
   .social-email a { color: var(--text); font-weight: 700; text-decoration: none; }
   .social-email a:hover { color: var(--accent); }
@@ -900,9 +900,10 @@
     // show a section with the sweep animation and keep the address in step with it
     function goTo(page) {
       tabs.forEach(t => t.classList.toggle('active', t.dataset.page === page));
-      url.textContent = page === 'about' ? 'ivofrog.dev' : 'ivofrog.dev/' + page;
+      url.textContent = page === 'about' ? 'ivofrog.dev' : 'ivofrog.dev/#' + page;
       // keep the real address in step (replaces the entry, so the browser's own back button is unchanged)
-      try { history.replaceState(null, '', '#' + page); } catch (e) { /* previews may block this */ }
+      // about me is the front page, so it gets the bare address; the others get #section
+      try { history.replaceState(null, '', location.pathname + (page === 'about' ? '' : '#' + page)); } catch (e) { /* previews may block this */ }
       transitionTo(page);
       window.scrollTo({ top: 0 });
     }
@@ -958,7 +959,7 @@
       tabs.forEach(t => t.classList.toggle('active', t.dataset.page === start));
       document.querySelectorAll('.page').forEach(el => { el.hidden = el.id !== start; });
       card.classList.toggle('wide', start === 'resume');
-      url.textContent = start === 'about' ? 'ivofrog.dev' : 'ivofrog.dev/' + start;
+      url.textContent = start === 'about' ? 'ivofrog.dev' : 'ivofrog.dev/#' + start;
       fit();
     }
     openFromHash();
