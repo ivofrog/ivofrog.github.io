@@ -3,15 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ivofrog | 3D game artist</title>
+<title>ivofrog | Game Dev | 3D Artist</title>
 <meta name="description" content="ivo (ivofrog): Vietnamese 3D game designer based in LA. Low-poly character and weapon design, stylized PBR texturing, and Roblox UGC accessories.">
 <meta name="robots" content="index, follow">
+<meta name="format-detection" content="telephone=no, email=no">
 <link rel="canonical" href="https://ivofrog.dev/">
 <meta name="theme-color" content="#5e9537">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12 L21.85 10.26 A10 10 0 1 1 13.74 2.15 Z' fill='%23243418'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ivofrog">
-<meta property="og:title" content="ivofrog | 3D game artist">
+<meta property="og:title" content="ivofrog | Game Dev | 3D Artist">
 <meta property="og:description" content="Low-poly character and weapon design, stylized PBR texturing, and Roblox UGC accessories. Based in LA.">
 <meta property="og:url" content="https://ivofrog.dev/">
 <meta property="og:image" content="https://ivofrog.dev/og-image.png">
@@ -901,38 +902,31 @@
     function goTo(page) {
       tabs.forEach(t => t.classList.toggle('active', t.dataset.page === page));
       url.textContent = page === 'about' ? 'ivofrog.dev' : 'ivofrog.dev/#' + page;
-      // keep the real address in step (replaces the entry, so the browser's own back button is unchanged)
-      // about me is the front page, so it gets the bare address; the others get #section
-      try { history.replaceState(null, '', location.pathname + (page === 'about' ? '' : '#' + page)); } catch (e) { /* previews may block this */ }
       transitionTo(page);
       window.scrollTo({ top: 0 });
     }
-    // the back and forward buttons use the page's own list of visited sections,
-    // so they work even where the browser won't change the address
-    let navStack = ['about'], navIdx = 0;
-    function record(page) {
-      if (navStack[navIdx] === page) return;
-      navStack = navStack.slice(0, navIdx + 1);
-      navStack.push(page);
-      navIdx = navStack.length - 1;
-      // keep at most 5 steps back, so the list never grows past 5 back and 5 forward
-      while (navIdx > 5) { navStack.shift(); navIdx--; }
-    }
+    // each section has its own address; tab clicks add a browser history step,
+    // so the browser's own back and forward buttons move between sections
+    const addr = page => location.pathname + (page === 'about' ? '' : '#' + page);
     tabs.forEach(tab => {
       tab.addEventListener('click', () => {
         const page = tab.dataset.page;
-        record(page);
+        // some previews (like the one inside Claude) block changing the address; the page should still switch
+        try {
+          if (location.pathname + location.hash !== addr(page)) history.pushState(null, '', addr(page));
+        } catch (e) { /* address can't change here */ }
         goTo(page);
       });
     });
-    function step(delta) {
-      const next = navIdx + delta;
-      if (next < 0 || next >= navStack.length) return;
-      navIdx = next;
-      goTo(navStack[navIdx]);
-    }
-    document.querySelector('button[aria-label="back"]').addEventListener('click', () => step(-1));
-    document.querySelector('button[aria-label="forward"]').addEventListener('click', () => step(1));
+    // back and forward change the # address, so switch to the section it names
+    window.addEventListener('hashchange', () => {
+      const page = location.hash.slice(1) || 'about';
+      const cur = document.querySelector('.page:not([hidden])');
+      if (!document.getElementById(page) || cur.id === page) return;
+      goTo(page);
+    });
+    document.querySelector('button[aria-label="back"]').addEventListener('click', () => history.back());
+    document.querySelector('button[aria-label="forward"]').addEventListener('click', () => history.forward());
     // refresh replays the current section's fade and heading sweep
     function replay() {
       const cur = document.querySelector('.page:not([hidden])');
@@ -954,8 +948,6 @@
       const start = location.hash.slice(1);
       const startPage = document.getElementById(start);
       if (!startPage || !startPage.classList.contains('page')) return;
-      navStack = [start];
-      navIdx = 0;
       tabs.forEach(t => t.classList.toggle('active', t.dataset.page === start));
       document.querySelectorAll('.page').forEach(el => { el.hidden = el.id !== start; });
       card.classList.toggle('wide', start === 'resume');
