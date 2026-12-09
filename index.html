@@ -869,15 +869,19 @@
         window.scrollTo({ top: 0 });
       });
     });
-    // open the page named in the address, e.g. ivofrog.dev/#resume
-    const start = location.hash.slice(1);
-    const startPage = document.getElementById(start);
-    if (startPage && startPage.classList.contains('page')) {
+    // open the page named in the address, e.g. ivofrog.dev/#resume, on load and whenever the # changes
+    function openFromHash() {
+      const start = location.hash.slice(1);
+      const startPage = document.getElementById(start);
+      if (!startPage || !startPage.classList.contains('page')) return;
       tabs.forEach(t => t.classList.toggle('active', t.dataset.page === start));
       document.querySelectorAll('.page').forEach(el => { el.hidden = el.id !== start; });
       card.classList.toggle('wide', start === 'resume');
       url.textContent = start === 'about' ? 'ivofrog.dev' : 'ivofrog.dev/' + start;
+      fit();
     }
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
     document.querySelectorAll('.copy').forEach(el => {
       const copy = () => {
         navigator.clipboard.writeText(el.dataset.copy).then(() => {
