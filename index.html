@@ -161,7 +161,7 @@
   .tab:hover { color: var(--accent); }
   /* dividers between inactive tabs */
   .tab + .tab {
-    background-image: linear-gradient(#a8cc8f, #a8cc8f);
+    background-image: linear-gradient(#7fae5f, #7fae5f);
     background-position: left 8px;
     background-size: 1px calc(100% - 16px);
     background-repeat: no-repeat;
@@ -202,7 +202,7 @@
     gap: 16px;
     height: 44px;
     padding: 0 16px;
-    border-bottom: 1px solid #b7d4a2;
+    border-bottom: 1px solid #7fae5f;
   }
   .toolbar .nav {
     display: flex;
@@ -261,6 +261,9 @@
   @media (prefers-reduced-motion: reduce) { .page:not([hidden]) { animation: none; } }
   .block { margin: 0 0 36px; }
   .block:last-child { margin-bottom: 0; }
+  /* a block that ends in a divider gets the same 18px gap below it as the divider has above */
+  .block:has(> hr:last-child) { margin-bottom: 18px; }
+  .block > hr:last-child { margin: 18px 0 0; }
   .page > h2:first-child, .block > h2:first-child { margin-top: 0; }
   .block:has(> .cols-2) { margin-bottom: 18px; }
   .skill-group:last-child { margin-bottom: 0; }
@@ -303,6 +306,14 @@
   .rate-note { font-size: 14px; color: var(--muted); margin-left: 8px; }
   .rate-sep { color: #b0c0a5; font-size: 16px; font-weight: 300; line-height: 1; margin: 0; }
   .placeholder { padding: 18px; border-radius: 4px; color: var(--muted); font-size: 14px; background: none; }
+  .avail { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 0 0 8px; }
+  .avail div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; min-width: 0; border-radius: 6px; font-size: 12px; border: 1px solid var(--line); color: var(--muted); }
+  .avail .on { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+  .avail b { font-size: 10px; letter-spacing: 0.2px; white-space: nowrap; }
+  .avail .light { background: var(--chrome); border-color: var(--chrome-deep); color: var(--text); }
+  .avail span { font-size: 11px; white-space: nowrap; }
+  .avail-total { margin: 12px 0 0; font-size: 14px; color: var(--muted); font-style: italic; }
+  .avail-block { margin-bottom: 0; }
   .copy { position: relative; cursor: pointer; padding: 2px 6px; margin: -2px -6px; border-radius: 4px; }
   .copy:hover, .copy:focus-visible { color: var(--accent); outline: none; }
   .copy::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 4px); left: 0; background: var(--dark); color: var(--paper); font-size: 12px; padding: 4px 8px; border-radius: 4px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s ease; }
@@ -373,6 +384,7 @@
     margin: 0 0 12px;
     padding-left: 12px;
   }
+  .page h2 .sep { color: #7fae5f; position: relative; top: -2px; }
   .page h2::before {
     content: "";
     position: absolute;
@@ -621,6 +633,14 @@
       <div class="more-dots" aria-hidden="true">…</div>
       <hr>
 </div>
+
+<div class="block avail-block">
+  <h2>AVAILABILITY <span class="sep">|</span> <span id="avtz">PST</span> <span class="sep">|</span> <span id="avoff">UTC-8</span></h2>
+  <div class="avail" id="avail" role="img" aria-label="Availability"></div>
+  <p class="avail-total footnote">Total: 60hr/week</p>
+</div>
+
+<hr>
 
 <div class="block">
   <h2>GENERAL RATES</h2>
@@ -968,5 +988,117 @@
       });
     });
   </script>
+
+<script>
+(function () {
+  // Availability is kept in Pacific time (UTC-8). Convert it to the viewer's zone.
+  var PST_OFFSET = -480, W = 10080;
+  var PST_DAYS = [
+    [1, [[0, 240], [840, 1440]]],
+    [2, [[0, 240], [840, 1440]]],
+    [3, [[0, 240], [840, 1440]]],
+    [4, [[0, 240], [840, 1440]]],
+    [5, [[0, 240]]]
+  ];
+  var DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  var LO = [0xd2, 0xe9, 0xc2], HI = [0x5e, 0x95, 0x37];
+  var TARGET = 14; // hours that map to full dark green
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function mix(t) {
+    return '#' + LO.map(function (lo, i) {
+      return Math.round(lo + (HI[i] - lo) * t).toString(16).padStart(2, '0');
+    }).join('');
+  }
+
+  var now = new Date();
+  var viewerOffset = -now.getTimezoneOffset();          // minutes east of UTC
+  var delta = viewerOffset - PST_OFFSET;                // shift from PST to viewer
+  var hour12 = new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12;
+
+  // Build PST week intervals in absolute minutes from Sunday 00:00 PST
+  var pstIntervals = [];
+  PST_DAYS.forEach(function (d) {
+    d[1].forEach(function (iv) {
+      pstIntervals.push([d[0] * 1440 + iv[0], d[0] * 1440 + iv[1]]);
+    });
+  });
+
+  // Shift into viewer time, wrapping the week
+  var local = [];
+  pstIntervals.forEach(function (iv) {
+    var s = (((iv[0] + delta) % W) + W) % W;
+    var e = s + (iv[1] - iv[0]);
+    if (e <= W) local.push([s, e]);
+    else { local.push([s, W]); local.push([0, e - W]); }
+  });
+
+  // Split at local midnights into day columns
+  var days = [[], [], [], [], [], [], []];
+  local.forEach(function (iv) {
+    for (var d = Math.floor(iv[0] / 1440); d * 1440 < iv[1]; d++) {
+      var s = Math.max(iv[0], d * 1440) - d * 1440;
+      var e = Math.min(iv[1], (d + 1) * 1440) - d * 1440;
+      if (e > s) days[d % 7].push([s, e]);
+    }
+  });
+  days.forEach(function (list, i) {
+    list.sort(function (a, b) { return a[0] - b[0]; });
+    // merge touching intervals so 7am-5pm + 5pm-9pm reads as 7am-9pm
+    var merged = [];
+    list.forEach(function (iv) {
+      var last = merged[merged.length - 1];
+      if (last && last[1] === iv[0]) last[1] = iv[1];
+      else merged.push([iv[0], iv[1]]);
+    });
+    days[i] = merged;
+  });
+
+  function fmt(m) {
+    m = ((m % 1440) + 1440) % 1440;
+    var hh = Math.floor(m / 60), mm = m % 60;
+    if (!hour12) return hh + ':' + pad(mm);
+    var h = hh % 12 || 12, suffix = hh < 12 ? 'am' : 'pm';
+    return mm ? h + ':' + pad(mm) + suffix : h + suffix;
+  }
+
+  var total = 0, html = '';
+  days.forEach(function (list, i) {
+    var hours = list.reduce(function (sum, iv) { return sum + (iv[1] - iv[0]) / 60; }, 0);
+    total += hours;
+    var spans = list.map(function (iv) {
+      return '<span>' + fmt(iv[0]) + '−' + fmt(iv[1]) + '</span>';
+    }).join('');
+    if (hours > 0) {
+      var t = Math.min(1, hours / TARGET);
+      var color = t >= 0.5 ? '#f1f9ec' : '#213215';
+      html += '<div style="background:' + mix(t) + ';border-color:' + mix(Math.min(1, t + 0.15)) +
+              ';color:' + color + '"><b>' + DAYS[i] + ' · ' + hours + 'hr</b>' + spans + '</div>';
+    } else {
+      html += '<div><b>' + DAYS[i] + '</b><span>–</span></div>';
+    }
+  });
+  document.getElementById('avail').innerHTML = html;
+  document.getElementById('avail').setAttribute('aria-label', 'Availability, shown in your local time');
+  var foot = document.querySelector('.avail-total');
+  if (foot) foot.textContent = 'Total: ' + total + 'hr/week';
+
+  // Heading: zone name and UTC offset for the viewer
+  var parts = new Intl.DateTimeFormat(undefined, { timeZoneName: 'short' }).formatToParts(now);
+  var tz = parts.filter(function (p) { return p.type === 'timeZoneName'; })[0];
+  // only show a zone name if the browser gives a real one (e.g. PST), not GMT+9 / UTC
+  var zoneName = tz && !/^(GMT|UTC)/.test(tz.value) ? tz.value : '';
+  var tzEl = document.getElementById('avtz');
+  tzEl.textContent = zoneName;
+  if (!zoneName) {
+    var sepEl = tzEl.previousElementSibling;
+    tzEl.remove();
+    if (sepEl && sepEl.classList.contains('sep')) sepEl.remove();
+  }
+  var abs = Math.abs(viewerOffset), sign = viewerOffset >= 0 ? '+' : '-';
+  var off = viewerOffset === 0 ? 'UTC' : 'UTC' + sign + Math.floor(abs / 60) + (abs % 60 ? ':' + pad(abs % 60) : '');
+  document.getElementById('avoff').textContent = off;
+})();
+</script>
 </body>
 </html>
