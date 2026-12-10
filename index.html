@@ -293,7 +293,7 @@
   details.past > summary { list-style: none; cursor: pointer; display: flex; justify-content: flex-start; gap: 8px; align-items: center; position: relative; padding-left: 12px; font-size: 16px; font-weight: 700; letter-spacing: 0.6px; margin: 28px 0 12px; padding-bottom: 0; }
   details.past > summary::before { content: ""; position: absolute; left: 0; top: 2px; bottom: 2px; width: 3px; border-radius: 2px; background: var(--accent); }
   details.past > summary::-webkit-details-marker { display: none; }
-  details.past > summary::after { content: ""; flex: none; width: 12px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 1.8 L10 6 L3 10.2 Z' fill='%235d9537' stroke='%235d9537' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain; transform: rotate(180deg); transition: transform 0.15s ease; }
+  details.past > summary::after { content: ""; flex: none; position: relative; top: -1px; width: 12px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 1.8 L10 6 L3 10.2 Z' fill='%235d9537' stroke='%235d9537' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain; transform: rotate(180deg); transition: transform 0.15s ease; }
   details.past[open] > summary::after { transform: rotate(90deg); }
   .more-dots { padding-left: 16px; color: var(--muted); font-size: 20px; line-height: 1; margin: 4px 0 0; }
   details.past[open] + .more-dots { display: none; }
@@ -306,11 +306,12 @@
   .fees { margin-top: 12px; }
   .fees p { margin: 0 0 8px; font-size: 14px; }
   .fee-note { font-size: 14px; font-weight: 700; color: var(--text); }
-  .rate-toggle { display: flex; gap: 6px; align-items: baseline; margin: 0; padding-top: 7px; }
+  .rate-toggle { position: relative; display: flex; gap: 6px; align-items: baseline; margin: 0; padding-top: 7px; }
   .rate-toggle button { position: relative; font: inherit; font-size: 16px; font-weight: 700; line-height: 1.2; padding: 0 0 2px; border: 0; background: none; color: #6d825e; cursor: pointer; }
   .rate-toggle button:hover { color: var(--text); }
   .rate-toggle button.active { color: var(--accent); }
-  .rate-toggle button.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 3px; background: var(--accent); }
+  /* one bar that slides under the selected option */
+  .rate-ind { position: absolute; left: 0; top: 0; width: 0; height: 3px; border-radius: 3px; background: var(--accent); transition: left 0.25s ease, width 0.25s ease, top 0.25s ease; pointer-events: none; }
   .rate-note { font-size: 14px; color: var(--muted); margin-left: 8px; }
   .rate-sep { color: #b0c0a5; font-size: 16px; font-weight: 300; line-height: 1; margin: 0; }
   .placeholder { padding: 18px; border-radius: 4px; color: var(--muted); font-size: 14px; background: none; }
@@ -390,6 +391,7 @@
     margin: 0 0 12px;
     padding-left: 12px;
   }
+  .page h2 span { font-size: inherit; }
   .page h2 .sep { color: #7fae5f; position: relative; top: -2px; }
   #games .block { padding-bottom: 8px; }
   #games .game-list + h2 { margin-top: 16px; }
@@ -671,6 +673,7 @@
           <button type="button" class="active" data-mode="usd">USD</button>
           <span class="rate-sep">|</span>
           <button type="button" data-mode="robux">RBX</button>
+          <span class="rate-ind" aria-hidden="true"></span>
           <span class="rate-note">R$100,000 RBX = $380 USD</span>
         </div>
         <ul class="rate-list">
@@ -690,6 +693,17 @@
           var RATE = 0.0038; // $0.0038 per Robux
           var buttons = document.querySelectorAll('.rate-toggle button');
           var prices = document.querySelectorAll('.price');
+          var ind = document.querySelector('.rate-ind');
+          function moveInd(b) {
+            ind.style.left = b.offsetLeft + 'px';
+            ind.style.width = b.offsetWidth + 'px';
+            ind.style.top = (b.offsetTop + b.offsetHeight - 3) + 'px';
+          }
+          function placeInd() { moveInd(document.querySelector('.rate-toggle button.active')); }
+          placeInd();
+          // the resume page starts hidden, so re-place the bar whenever the toggle gets a size
+          if (window.ResizeObserver) { new ResizeObserver(placeInd).observe(document.querySelector('.rate-toggle')); }
+          window.addEventListener('resize', placeInd);
           function fmt(robux, mode) {
             if (mode === 'usd') return '$' + Math.round(robux * RATE).toLocaleString('en-US') + ' USD';
             return 'R$' + (robux / 1000) + 'k RBX';
@@ -698,6 +712,7 @@
             b.addEventListener('click', function () {
               buttons.forEach(function (x) { x.classList.remove('active'); });
               b.classList.add('active');
+              moveInd(b);
               var mode = b.getAttribute('data-mode');
               prices.forEach(function (el) {
                 var lo = Number(el.getAttribute('data-robux'));
