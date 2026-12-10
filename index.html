@@ -147,7 +147,6 @@
   .tab {
     position: relative;
     height: 30px;
-    transition: height 0.25s ease;
     padding: 0 18px;
     border: 0;
     border-radius: 8px 8px 0 0;
@@ -169,15 +168,21 @@
   }
   .tab.active + .tab { background-image: none; }
 
-  /* the active tab rises 1px, and sinks back when another tab is picked */
-  .tab.active { height: 31px; }
+  /* the active tab's top edge rises 3px into place; the tab box, corners and toolbar join stay put */
+  /* 27px body with 5px of bottom padding, so the label sits 1px higher than the other tabs */
+  .tab.active { height: 27px; box-sizing: border-box; padding-bottom: 5px; animation: tab-rise 0.2s ease-out; }
+  @keyframes tab-rise {
+    from { box-shadow: 0 0 0 var(--chrome), 0 0 0 transparent; }
+    to { box-shadow: 0 -3px 0 var(--chrome), 0 -3px 4px -2px rgba(36, 52, 24, 0.35); }
+  }
   /* active tab: rounded rectangle that merges into the toolbar */
   .tab.active {
     border-radius: 8px 8px 0 0;
     background: var(--chrome);
     color: var(--text);
     /* shadow only above the tab, so no line along its bottom edge */
-    box-shadow: 0 -3px 4px -2px rgba(36, 52, 24, 0.35);
+    /* the solid band raises only the top edge 3px; the soft shadow sits above it */
+    box-shadow: 0 -3px 0 var(--chrome), 0 -3px 4px -2px rgba(36, 52, 24, 0.35);
   }
   .tab.active::before,
   .tab.active::after {
