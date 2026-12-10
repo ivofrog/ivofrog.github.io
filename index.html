@@ -392,7 +392,8 @@
   #games .game-list + h2 { margin-top: 16px; }
   .game-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 0; }
   .game { position: relative; display: block; aspect-ratio: 500 / 280; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--paper); text-decoration: none; color: var(--text); }
-  .game:hover { border-color: var(--accent); }
+  .game { transition: box-shadow 0.2s ease, border-color 0.2s ease; }
+  .game:hover { border-color: var(--accent); box-shadow: 0 6px 14px rgba(36, 52, 24, 0.35); }
   .game img { display: block; width: 100%; height: auto; aspect-ratio: 500 / 280; object-fit: cover; }
   .game-body { position: absolute; left: 0; bottom: 0; display: block; width: max-content; max-width: 100%; padding: 5px 6px 6px; line-height: 1.1; background: rgba(241, 249, 236, 0.9); border-top-right-radius: 6px; box-shadow: 0 -3px 8px rgba(36, 52, 24, 0.35); }
   .game-body strong { font-size: 12px; }
