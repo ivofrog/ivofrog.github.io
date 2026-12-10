@@ -147,6 +147,7 @@
   .tab {
     position: relative;
     height: 30px;
+    transition: height 0.25s ease;
     padding: 0 18px;
     border: 0;
     border-radius: 8px 8px 0 0;
@@ -168,6 +169,8 @@
   }
   .tab.active + .tab { background-image: none; }
 
+  /* the active tab rises 1px, and sinks back when another tab is picked */
+  .tab.active { height: 31px; }
   /* active tab: rounded rectangle that merges into the toolbar */
   .tab.active {
     border-radius: 8px 8px 0 0;
@@ -385,6 +388,20 @@
     padding-left: 12px;
   }
   .page h2 .sep { color: #7fae5f; position: relative; top: -2px; }
+  #games .block { padding-bottom: 8px; }
+  #games .game-list + h2 { margin-top: 16px; }
+  .game-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 0; }
+  .game { position: relative; display: block; aspect-ratio: 500 / 280; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--paper); text-decoration: none; color: var(--text); }
+  .game:hover { border-color: var(--accent); }
+  .game img { display: block; width: 100%; height: auto; aspect-ratio: 500 / 280; object-fit: cover; }
+  .game-body { position: absolute; left: 0; bottom: 0; display: block; width: max-content; max-width: 100%; padding: 5px 6px 6px; line-height: 1.1; background: rgba(241, 249, 236, 0.9); border-top-right-radius: 6px; box-shadow: 0 -3px 8px rgba(36, 52, 24, 0.35); }
+  .game-body strong { font-size: 12px; }
+  .game-role { font-size: 10px; color: var(--muted); }
+  .game-visits { font-size: 10px; color: var(--muted); }
+  .game-body strong { display: block; }
+  .game-body .game-visits, .game-body .game-role { display: inline; }
+  .game-body .game-role::before { content: " | "; }
+  .game-body .game-role.nv::before { content: none; }
   .page h2::before {
     content: "";
     position: absolute;
@@ -442,6 +459,7 @@
           <button class="tab active" data-page="about">about me</button>
           <button class="tab" data-page="resume">resume</button>
           <button class="tab" data-page="portfolio">portfolio</button>
+          <button class="tab" data-page="games">games</button>
           <button class="tab" data-page="socials">socials</button>
         </nav>
       </div>
@@ -699,6 +717,52 @@
         <div class="block">
           <h2>portfolio</h2>
           <div class="placeholder">portfolio not currently available</div>
+        </div>
+      </div>
+      <div class="page" id="games" hidden>
+        <div class="block">
+          <h2>currently working on</h2>
+          <div class="game-list">
+        <a class="game tip" data-tip="https://www.roblox.com/games/107535308163741/" href="https://www.roblox.com/games/107535308163741/" target="_blank" rel="noopener">
+          <span class="game-body"><strong>Huss Valley</strong><span class="game-visits"></span><span class="game-role">Huss Valley</span></span>
+        </a>
+        <a class="game tip" data-tip="https://www.roblox.com/games/2753915549/" href="https://www.roblox.com/games/2753915549/" target="_blank" rel="noopener">
+          <span class="game-body"><strong>Blox Fruits</strong><span class="game-visits"></span><span class="game-role">Gamer Robot Inc</span></span>
+        </a>
+        <a class="game tip" data-tip="https://www.roblox.com/games/113097546785680/" href="https://www.roblox.com/games/113097546785680/" target="_blank" rel="noopener">
+          <span class="game-body"><strong>Fractured</strong><span class="game-visits"></span><span class="game-role">Hallowed Works</span></span>
+        </a>
+        <a class="game tip" data-tip="https://www.roblox.com/games/8446283285/" href="https://www.roblox.com/games/8446283285/" target="_blank" rel="noopener">
+          <span class="game-body"><strong>Heroes of Robloxia 2</strong><span class="game-visits"></span><span class="game-role">Team Super</span></span>
+        </a>
+          </div>
+          <h2>previously worked on</h2>
+          <div class="game-list">
+        <a class="game tip" data-tip="https://www.roblox.com/games/6118086552/" href="https://www.roblox.com/games/6118086552/" target="_blank" rel="noopener">
+          <span class="game-body"><strong>TRAITOR!</strong><span class="game-visits"></span><span class="game-role">Wonder Works Studio</span></span>
+        </a>
+        <a class="game tip" data-tip="https://www.roblox.com/games/379614936/" href="https://www.roblox.com/games/379614936/" target="_blank" rel="noopener">
+          <span class="game-body"><strong>Assassin!</strong><span class="game-visits"></span><span class="game-role">prisman</span></span>
+        </a>
+        <a class="game tip" data-tip="https://www.roblox.com/games/5154240477" href="https://www.roblox.com/games/5154240477" target="_blank" rel="noopener">
+          <span class="game-body"><strong>Toy Defenders</strong><span class="game-visits"></span><span class="game-role">Firemind Games</span></span>
+        </a>
+        <a class="game tip" data-tip="https://www.roblox.com/games/7472450623" href="https://www.roblox.com/games/7472450623" target="_blank" rel="noopener">
+          <span class="game-body"><strong>Killstreak</strong><span class="game-visits"></span><span class="game-role">Firemind Games</span></span>
+        </a>
+        <a class="game tip" data-tip="https://www.roblox.com/games/2663657781/" href="https://www.roblox.com/games/2663657781/" target="_blank" rel="noopener">
+          <span class="game-body"><strong>Mysterious Murderer</strong><span class="game-visits"></span><span class="game-role">Ant Studioz</span></span>
+        </a>
+        <a class="game tip" data-tip="https://www.roblox.com/games/142823291/" href="https://www.roblox.com/games/142823291/" target="_blank" rel="noopener">
+          <span class="game-body"><strong>Murder Mystery 2</strong><span class="game-visits"></span><span class="game-role">nStudio</span></span>
+        </a>
+        <a class="game tip" data-tip="https://www.roblox.com/games/4584400568/CHOOSE-UR-PET-Pet-Show-Dress-Up" href="https://www.roblox.com/games/4584400568/CHOOSE-UR-PET-Pet-Show-Dress-Up" target="_blank" rel="noopener">
+          <span class="game-body"><strong>Pet Show</strong><span class="game-visits"></span><span class="game-role">Shark Fin Studios LLC</span></span>
+        </a>
+        <a class="game tip" data-tip="https://www.roblox.com/games/5407396567/ADOPT-TWINS-Seaboard-City-RP" href="https://www.roblox.com/games/5407396567/ADOPT-TWINS-Seaboard-City-RP" target="_blank" rel="noopener">
+          <span class="game-body"><strong>Seaboard City RP</strong><span class="game-visits"></span><span class="game-role">Shark Fin Studios LLC</span></span>
+        </a>
+          </div>
         </div>
       </div>
       <div class="page" id="socials" hidden>
@@ -1087,6 +1151,74 @@
   var abs = Math.abs(viewerOffset), sign = viewerOffset >= 0 ? '+' : '-';
   var off = viewerOffset === 0 ? 'UTC' : 'UTC' + sign + Math.floor(abs / 60) + (abs % 60 ? ':' + pad(abs % 60) : '');
   document.getElementById('avoff').textContent = off;
+})();
+</script>
+
+<script>
+(function () {
+  // Sort each game list by visits, highest first. Visits are fetched from Roblox for each game.
+  var cards = [].slice.call(document.querySelectorAll('.game'));
+  function placeId(c) { var m = c.getAttribute('href').match(/games\/(\d+)/); return m ? m[1] : null; }
+
+  function sortLists() {
+    document.querySelectorAll('.game-list').forEach(function (list) {
+      var items = [].slice.call(list.querySelectorAll('.game'));
+      items.sort(function (a, b) { return (+b.dataset.visits || 0) - (+a.dataset.visits || 0); });
+      items.forEach(function (i) { list.appendChild(i); });
+    });
+  }
+
+  function fmtVisits(v) {
+    v = +v || 0;
+    if (v >= 1e9) return (Math.floor(v / 1e8) / 10).toFixed(1) + 'B+';
+    if (v >= 1e6) return (Math.floor(v / 1e5) / 10).toFixed(1) + 'M+';
+    if (v >= 1e3) return (Math.floor(v / 1e2) / 10).toFixed(1) + 'K+';
+    return String(v);
+  }
+  function showVisits() {
+    cards.forEach(function (c) {
+      var el = c.querySelector('.game-visits');
+      var role = c.querySelector('.game-role');
+      if (!el) return;
+      if (c.dataset.visits) {
+        el.textContent = 'Visits ' + fmtVisits(c.dataset.visits);
+        role.classList.remove('nv');
+      } else {
+        // no live number: leave out the visits and the divider after it
+        el.textContent = '';
+        role.classList.add('nv');
+      }
+    });
+  }
+
+  sortLists();
+  showVisits();
+
+  // One request to the games worker returns visits and thumbnails for every game.
+  var allIds = cards.map(placeId).filter(Boolean).join(',');
+  fetch('https://games.ivofrog.workers.dev/?places=' + allIds)
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      cards.forEach(function (card) {
+        var d = data[placeId(card)];
+        if (!d) return;
+        if (d.visits != null) card.dataset.visits = d.visits;
+        if (d.thumb) {
+          var img = card.querySelector('img');
+          if (!img) {
+            img = document.createElement('img');
+            img.alt = card.querySelector('strong').textContent + ' thumbnail';
+            img.width = 500;
+            img.height = 280;
+            card.insertBefore(img, card.firstChild);
+          }
+          img.src = d.thumb;
+        }
+      });
+      sortLists();
+      showVisits();
+    })
+    .catch(function () { /* no live data: cards show no visits or picture */ });
 })();
 </script>
 </body>
