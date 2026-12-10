@@ -635,7 +635,7 @@
 </div>
 
 <div class="block avail-block">
-  <h2>AVAILABILITY <span class="sep">|</span> <span id="avtz">PST</span> <span class="sep">|</span> <span id="avoff">UTC-8</span></h2>
+  <h2>AVAILABILITY <span class="sep">|</span> <span id="avoff">UTC-8</span></h2>
   <div class="avail" id="avail" role="img" aria-label="Availability"></div>
   <p class="avail-total footnote">Total: 60hr/week</p>
 </div>
@@ -1083,18 +1083,7 @@
   var foot = document.querySelector('.avail-total');
   if (foot) foot.textContent = 'Total: ' + total + 'hr/week';
 
-  // Heading: zone name and UTC offset for the viewer
-  var parts = new Intl.DateTimeFormat(undefined, { timeZoneName: 'short' }).formatToParts(now);
-  var tz = parts.filter(function (p) { return p.type === 'timeZoneName'; })[0];
-  // only show a zone name if the browser gives a real one (e.g. PST), not GMT+9 / UTC
-  var zoneName = tz && !/^(GMT|UTC)/.test(tz.value) ? tz.value : '';
-  var tzEl = document.getElementById('avtz');
-  tzEl.textContent = zoneName;
-  if (!zoneName) {
-    var sepEl = tzEl.previousElementSibling;
-    tzEl.remove();
-    if (sepEl && sepEl.classList.contains('sep')) sepEl.remove();
-  }
+  // Heading: UTC offset only, same format in every time zone
   var abs = Math.abs(viewerOffset), sign = viewerOffset >= 0 ? '+' : '-';
   var off = viewerOffset === 0 ? 'UTC' : 'UTC' + sign + Math.floor(abs / 60) + (abs % 60 ? ':' + pad(abs % 60) : '');
   document.getElementById('avoff').textContent = off;
